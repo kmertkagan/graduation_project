@@ -79,6 +79,23 @@ class PresentationTests(unittest.TestCase):
             self.assertGreater(surface.stat().st_size, 1000)
             self.assertGreater(trajectory.stat().st_size, 1000)
 
+    def test_matplotlib_adapter_writes_convergence_curves(self) -> None:
+        visualizer = MatplotlibVisualizer(dpi=60)
+
+        with tempfile.TemporaryDirectory() as directory:
+            convergence = visualizer.plot_convergence_curves(
+                self.benchmark,
+                Path(directory) / "nested" / "yakinsama.png",
+            )
+
+            self.assertTrue(convergence.exists())
+            self.assertGreater(convergence.stat().st_size, 1000)
+            with self.assertRaises(TypeError):
+                visualizer.plot_convergence_curves(
+                    "not a benchmark",  # type: ignore[arg-type]
+                    Path(directory) / "bad.png",
+                )
+
     def test_visualizer_rejects_invalid_configuration(self) -> None:
         visualizer = MatplotlibVisualizer()
         with tempfile.TemporaryDirectory() as directory:

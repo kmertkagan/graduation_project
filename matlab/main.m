@@ -6,18 +6,29 @@
 %
 %   The script builds the same optimizer hyperparameters as the Python
 %   reference implementation, runs the quadratic and Rosenbrock benchmarks,
-%   prints their summary tables and stores four PNG files in matlab/outputs:
+%   prints their summary tables and stores six PNG files in matlab/outputs:
 %
 %       kuadratik_3d.png
 %       kuadratik_yorunge.png
+%       kuadratik_yakinsama.png
 %       rosenbrock_3d.png
 %       rosenbrock_yorunge.png
+%       rosenbrock_yakinsama.png
+%
+%   The script can be started from any folder with run('matlab/main.m');
+%   the script folder is added to the path automatically.
 %
 %   See also use_cases.BenchmarkController,
 %   interface_adapters.ConsoleReporter,
 %   interface_adapters.PlotVisualizer.
 
-outputDirectory = fullfile(fileparts(mfilename('fullpath')), 'outputs');
+scriptDirectory = fileparts(mfilename('fullpath'));
+if isempty(scriptDirectory)
+    scriptDirectory = pwd;
+end
+addpath(scriptDirectory);
+
+outputDirectory = fullfile(scriptDirectory, 'outputs');
 if exist(outputDirectory, 'dir') ~= 7
     mkdir(outputDirectory);
 end
@@ -71,11 +82,14 @@ reporter.printBenchmark(benchmark);
 
 surfacePath = fullfile(outputDirectory, [fileStem '_3d.png']);
 trajectoryPath = fullfile(outputDirectory, [fileStem '_yorunge.png']);
+convergencePath = fullfile(outputDirectory, [fileStem '_yakinsama.png']);
 
 visualizer.plotLossSurface(benchmark.LossFunction, surfacePath, ...
     xLimits, yLimits, zLimits);
 visualizer.plotTrajectories(benchmark, trajectoryPath, xLimits, yLimits);
+visualizer.plotConvergenceCurves(benchmark, convergencePath);
 
 fprintf('3B kayıp yüzeyi kaydedildi: %s\n', surfacePath);
 fprintf('Yörünge grafiği kaydedildi: %s\n', trajectoryPath);
+fprintf('Yakınsama eğrisi kaydedildi: %s\n', convergencePath);
 end

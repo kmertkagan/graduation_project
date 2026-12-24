@@ -2,6 +2,8 @@
 
 Run with ``python main.py`` from the project root. Figures are written to the
 ``outputs/`` directory and the performance tables are printed to the console.
+The output directory is resolved relative to this file, so the script also
+works when it is invoked from another working directory.
 """
 
 from __future__ import annotations
@@ -25,7 +27,7 @@ from use_cases import (
 _OPTIMIZER_TOLERANCE = 1e-8
 _QUADRATIC_START = np.array([-1.5, 1.5], dtype=np.float64)
 _ROSENBROCK_START = np.array([-1.5, 1.5], dtype=np.float64)
-_OUTPUT_DIRECTORY = Path("outputs")
+_OUTPUT_DIRECTORY = Path(__file__).resolve().parent / "outputs"
 
 
 def _build_optimizer_factories(
@@ -87,9 +89,14 @@ def _run_case(
         x_limits=x_limits,
         y_limits=y_limits,
     )
+    convergence_path = visualizer.plot_convergence_curves(
+        benchmark,
+        _OUTPUT_DIRECTORY / f"{file_stem}_yakinsama.png",
+    )
 
     print(f"3B kayıp yüzeyi kaydedildi: {surface_path}")
     print(f"Yörünge grafiği kaydedildi: {trajectory_path}")
+    print(f"Yakınsama eğrisi kaydedildi: {convergence_path}")
 
 
 def _configure_utf8_console() -> None:

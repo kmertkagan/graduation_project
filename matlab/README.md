@@ -44,11 +44,12 @@ matlab/
 ├── +interface_adapters/
 │   ├── Labels.m              # Türkçe etiketler
 │   ├── ConsoleReporter.m     # Konsol tablosu
-│   └── PlotVisualizer.m      # 3B yüzey ve yörünge grafikleri
+│   └── PlotVisualizer.m      # 3B yüzey, yörünge ve yakınsama grafikleri
 ├── tests/
 │   ├── DomainLossTest.m
 │   ├── OptimizerTest.m
 │   ├── BenchmarkTest.m
+│   ├── PresentationTest.m
 │   └── SingularHessianLoss.m # Test yardımcısı (tekil Hessian senaryosu)
 ├── outputs/                  # Çalıştırınca oluşur (git'e eklenmez)
 └── main.m
@@ -56,22 +57,25 @@ matlab/
 
 ## Çalıştırma
 
-MATLAB'i açıp `matlab` klasörüne geçin, ardından betiği çalıştırın:
+MATLAB'i açıp proje kökünden ya da `matlab` klasöründen çalıştırabilirsiniz; `main.m` kendi klasörünü yola ekler:
 
 ```matlab
-cd matlab
-run('main.m')
+run('matlab/main.m')
 ```
 
 Betik iki senaryoyu sırayla çalıştırır, konsola Türkçe özet tablolarını yazar
-ve `matlab/outputs/` altına dört PNG dosyası üretir:
+ve `matlab/outputs/` altına altı PNG dosyası üretir:
 
 | Dosya | İçerik |
 |---|---|
 | `kuadratik_3d.png` | Kuadratik kayıp yüzeyi (3B) |
 | `kuadratik_yorunge.png` | Kuadratik kontur + algoritma yörüngeleri |
+| `kuadratik_yakinsama.png` | Kuadratik yarı-logaritmik yakınsama eğrileri |
 | `rosenbrock_3d.png` | Rosenbrock yüzeyi, `z` ekseni 200'de kırpılmış |
 | `rosenbrock_yorunge.png` | Rosenbrock kontur + algoritma yörüngeleri |
+| `rosenbrock_yakinsama.png` | Rosenbrock yarı-logaritmik yakınsama eğrileri |
+
+Yakınsama grafiğinde sıfır kayıplar (örneğin kuadratikte tek adımlı Newton çözümü) logaritmik eksende görünebilmesi için `1e-30` görsel tabanına kaldırılır; pozitif ve daha küçük kayıplar korunur.
 
 Grafikler `Visible off` ile üretildiği için ekransız (headless) makinelerde de
 çalışır. Renkler Python sürümüyle aynıdır: **GD kırmızı**, **Adam mavi**,
@@ -90,13 +94,14 @@ klasördeki `SingularHessianLoss` yardımcı sınıfı da bulunur. Paketler
 (`+domain`, `+use_cases`) `matlab` klasörüne göre çözüldüğü için komutların bu
 klasörden çalıştırılması gerekir.
 
-Üç test sınıfı, toplam **33 test** çalışır:
+Dört test sınıfı, toplam **39 test** çalışır:
 
 | Sınıf | Kapsam |
 |---|---|
 | `DomainLossTest` | Analitik gradyan/Hessian'ın merkezi sonlu farklarla karşılaştırılması, bilinen minimum, parametre ve yapılandırma doğrulaması |
 | `OptimizerTest` | Üç algoritmanın yakınsaması, `OptimizationResult` sözleşmesi, maksimum iterasyon/ıraksama durumları, tekil Hessian hatası, hiperparametre doğrulaması |
 | `BenchmarkTest` | Aynı kayıp ve aynı başlangıç noktası adaleti, fabrikaların her koşuda yeniden üretilmesi, en iyi sonuç seçimi, hatalı fabrika/başlangıç durumları |
+| `PresentationTest` | Türkçe etiketler, konsol tablosu, geçersiz yapılandırma hataları ve yüzey/yörünge/yakınsama PNG üretimi |
 
 Yalnızca belirli bir sınıfı çalıştırmak için:
 
@@ -141,8 +146,15 @@ Python tarafını çalıştırmak için proje kökünde:
 
 ```powershell
 .\.venv\Scripts\python.exe main.py
+.\.venv\Scripts\python.exe scaling_analysis.py
 .\.venv\Scripts\python.exe -W error -m unittest discover -s tests -v
 ```
+
+> **Doğrulama notu:** Bu geliştirme ortamında MATLAB/Octave kurulu değildir;
+> MATLAB dosyaları çalıştırılamamış, sözdizimi/parentez dengesi, paket
+> çözümlemesi ve test keşfi statik doğrulayıcılarla denetlenmiştir. MATLAB
+> kurulu bir ortamda proje kökünden `run('matlab/main.m')`, ardından
+> `addpath('matlab'); runtests('matlab/tests');` komutlarıyla çalıştırılabilir.
 
 ## Tasarım notları
 
@@ -159,3 +171,6 @@ Python tarafını çalıştırmak için proje kökünde:
   (`rcond <= eps`) optimizasyon çökmez; `FAILED` durumuyla raporlanır.
 - **Adalet değişmezleri:** `BenchmarkResult` yapıcısı tüm koşuların aynı kayıp
   fonksiyonunu ve aynı başlangıç vektörünü kullandığını doğrular.
+- **Yakınsama grafiği:** `PlotVisualizer.plotConvergenceCurves` kayıtları
+  yarı-logaritmik eksende çizer; renkler Python sürümüyle aynıdır ve sıfır
+  kayıplar `1e-30` görsel tabanına kaldırılır.

@@ -23,6 +23,10 @@ _ALGORITHM_COLORS: dict[str, str] = {
     "Newton-Raphson": "#2ca02c",
 }
 _FALLBACK_COLORS = ("#9467bd", "#ff7f0e", "#8c564b", "#e377c2")
+# Positive floor for the logarithmic convergence plot. Zero losses (for
+# example the one-step Newton solution of the quadratic landscape) cannot be
+# drawn on a log axis, while tiny positive losses such as 5e-25 stay visible.
+_LOSS_FLOOR = 1e-30
 
 
 class MatplotlibVisualizer:
@@ -241,6 +245,71 @@ class MatplotlibVisualizer:
                 pad=14,
             )
             axes.grid(color="white", alpha=0.18, linewidth=0.6)
+            axes.legend(loc="best", fontsize=9, framealpha=0.92)
+            figure.tight_layout()
+            figure.savefig(
+                path,
+                dpi=self._dpi,
+                bbox_inches="tight",
+                facecolor="white",
+            )
+        finally:
+            plt.close(figure)
+
+        return path
+
+    def plot_convergence_curves(
+        self,
+        benchmark: BenchmarkResult,
+        output_path: str | Path,
+    ) -> Path:
+        """Create semi-log convergence curves for every optimizer run.
+
+        Zero losses are lifted to a tiny positive floor so they remain
+        visible on the logarithmic vertical axis; positive losses are never
+        raised, so precisions below the floor are preserved.
+        """
+        if not isinstance(benchmark, BenchmarkResult):
+            raise TypeError(
+                "benchmark must be a use_cases.BenchmarkResult instance."
+            )
+
+        path = self._prepare_output_path(output_path)
+        figure, axes = plt.subplots(figsize=(10.0, 7.0))
+        try:
+            for index, result in enumerate(benchmark.results):
+                history = np.asarray(result.loss_history, dtype=np.float64)
+                iterations = np.arange(history.shape[0], dtype=np.int64)
+                plotted_loss = np.where(
+                    history > 0.0, history, _LOSS_FLOOR
+                )
+                axes.semilogy(
+                    iterations,
+                    plotted_loss,
+                    color=self._algorithm_color(result.algorithm, index),
+                    linewidth=2.2,
+                    label=(
+                        f"{algorithm_label(result.algorithm)} "
+                        f"({result.iterations} adım, "
+                        f"son hata={result.final_loss:.2e})"
+                    ),
+                )
+
+            axes.set_xlabel("İterasyon")
+            axes.set_ylabel("Kayıp Değeri")
+            axes.set_title(
+                f"{loss_label(benchmark.loss_function.name)} - "
+                "Yakınsama Eğrileri",
+                fontsize=15,
+                pad=14,
+            )
+            axes.grid(
+                True,
+                which="both",
+                linestyle="--",
+                linewidth=0.6,
+                alpha=0.35,
+            )
             axes.legend(loc="best", fontsize=9, framealpha=0.92)
             figure.tight_layout()
             figure.savefig(

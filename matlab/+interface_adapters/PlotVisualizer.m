@@ -3,11 +3,12 @@ classdef PlotVisualizer
     %
     %   The adapter is headless by design: every figure is created with
     %   Visible = 'off', rendered with PRINT and closed again, so the plots can
-    %   be generated on a machine without a display. Two artifact types are
+    %   be generated on a machine without a display. Three artifact types are
     %   produced for each landscape:
     %
     %     * a three-dimensional loss surface,
-    %     * a filled contour map with the optimizer trajectories on top.
+    %     * a filled contour map with the optimizer trajectories on top,
+    %     * semi-logarithmic convergence curves for every optimizer run.
     %
     %   Optimizer colors are fixed across both figures (Gradient Descent is
     %   red, Adam is blue, Newton-Raphson is green) and the analytically known
@@ -20,6 +21,8 @@ classdef PlotVisualizer
     %           [-2.5, 4.5], [-2.5, 4.5], []);
     %       visualizer.plotTrajectories(benchmark, ...
     %           'outputs/yorunge.png', [-2.5, 4.5], [-2.5, 4.5]);
+    %       visualizer.plotConvergenceCurves(benchmark, ...
+    %           'outputs/yakinsama.png');
     %
     %   See also interface_adapters.Labels, use_cases.BenchmarkResult.
 
@@ -223,6 +226,67 @@ classdef PlotVisualizer
             colorbarHandle = colorbar(axesHandle);
             colorbarHandle.Label.String = 'Kayıp Değeri';
             colorbarHandle.Ticks = ticks;
+
+            legend(axesHandle, [handles{:}], labels, ...
+                'Location', 'best', 'FontSize', 9);
+
+            obj.saveFigure(figureHandle, filePath);
+        end
+
+        function filePath = plotConvergenceCurves(obj, benchmark, outputPath)
+            %PLOTCONVERGENCECURVES Render loss histories on a log y-axis.
+            %
+            %   PATH = PLOTCONVERGENCECURVES(OBJ, BENCHMARK, OUTPUTPATH)
+            %   writes one semi-logarithmic curve per optimizer. Zero losses
+            %   (for example the one-step Newton quadratic solution) are
+            %   lifted to 1e-30 so that every curve remains visible; tiny
+            %   positive losses below that visual floor are preserved.
+
+            if ~isa(benchmark, 'use_cases.BenchmarkResult')
+                error("PlotVisualizer:InvalidBenchmark", ...
+                    "benchmark must be a use_cases.BenchmarkResult instance.");
+            end
+
+            filePath = obj.prepareOutputPath(outputPath);
+
+            figureHandle = figure('Visible', 'off', 'Color', 'w');
+            cleanup = onCleanup(@() close(figureHandle)); %#ok<NASGU>
+            set(figureHandle, 'Position', [100, 100, 1000, 700]);
+
+            axesHandle = axes('Parent', figureHandle);
+            hold(axesHandle, 'on');
+
+            handles = cell(0, 1);
+            labels = cell(0, 1);
+            for index = 1:numel(benchmark.Results)
+                result = benchmark.Results{index};
+                history = result.LossHistory(:);
+                iterations = (0:(numel(history) - 1)).';
+                plottedLoss = max(history, 1e-30);
+                color = obj.algorithmColor(result.Algorithm, index);
+
+                lineHandle = plot(axesHandle, iterations, plottedLoss, ...
+                    'Color', color, 'LineWidth', 2.2);
+                handles{end + 1, 1} = lineHandle;
+                labels{end + 1, 1} = sprintf( ...
+                    '%s (%d adım, son hata=%.2e)', ...
+                    char(interface_adapters.Labels.algorithmLabel( ...
+                        result.Algorithm)), ...
+                    result.Iterations, result.FinalLoss);
+            end
+            hold(axesHandle, 'off');
+
+            set(axesHandle, 'YScale', 'log');
+            xlabel(axesHandle, 'İterasyon');
+            ylabel(axesHandle, 'Kayıp Değeri');
+            titleHandle = title(axesHandle, ...
+                interface_adapters.Labels.lossLabel( ...
+                    benchmark.LossFunction.Name) ...
+                + " - Yakınsama Eğrileri");
+            titleHandle.FontSize = 15;
+            grid(axesHandle, 'on');
+            set(axesHandle, 'GridAlpha', 0.35, ...
+                'XGrid', 'on', 'YGrid', 'on', 'YMinorGrid', 'on');
 
             legend(axesHandle, [handles{:}], labels, ...
                 'Location', 'best', 'FontSize', 9);
