@@ -281,11 +281,11 @@ olup özdeğerleri $-798$ ve $200$'dir. Negatif özdeğer, fonksiyonun bu bölge
 
 ### 3.5 Optimallik koşulları ve eyer noktaları
 
-Bir $\mathbf{x}^*$ noktası için:
+Bir $\mathbf{x}^{\ast}$ noktası için:
 
-- **Birinci mertebe gerekli koşul:** $\nabla f(\mathbf{x}^*)=0$
-- **İkinci mertebe yeterli koşul (yerel minimum):** $H(\mathbf{x}^*)$ pozitif tanımlıdır.
-- **Eyer noktası:** $\nabla f(\mathbf{x}^*)=0$ ve $H(\mathbf{x}^*)$'nin hem pozitif hem negatif özdeğeri vardır.
+- **Birinci mertebe gerekli koşul:** $\nabla f(\mathbf{x}^{\ast})=0$
+- **İkinci mertebe yeterli koşul (yerel minimum):** $H(\mathbf{x}^{\ast})$ pozitif tanımlıdır.
+- **Eyer noktası:** $\nabla f(\mathbf{x}^{\ast})=0$ ve $H(\mathbf{x}^{\ast})$ belirsizdir; yani Hessian'ın hem pozitif hem negatif özdeğeri vardır.
 
 Eyer noktaları, bazı yönlerde minimum, bazı yönlerde maksimum gibi davranan kritik noktalardır. Yüksek boyutlu non-convex problemlerde rastgele kritik noktaların önemli bir kısmının yerel minimum değil eyer noktası olması beklenir. Bu nedenle modern optimizer'ların eyer noktalarından kaçabilmesi kritik önemdedir.
 
@@ -469,7 +469,7 @@ Küçük boyutlarda Python çağrı ve döngü giderleri baskın olduğundan GD 
 
 ### 6.1 Teorik çerçeve
 
-Eyer noktası, $\nabla f(\mathbf{x}^*)=0$ olmasına rağmen Hessian'ın hem pozitif hem negatif özdeğere sahip olduğu kritik noktadır. Böyle bir noktada:
+Eyer noktası, $\nabla f(\mathbf{x}^{\ast})=0$ olmasına rağmen Hessian'ın hem pozitif hem negatif özdeğere sahip olduğu kritik noktadır. Böyle bir noktada:
 
 - pozitif özdeğere karşılık gelen yönde fonksiyon artar,
 - negatif özdeğere karşılık gelen yönde fonksiyon azalır.
