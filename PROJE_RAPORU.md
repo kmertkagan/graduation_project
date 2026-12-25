@@ -379,17 +379,17 @@ Başlangıç kaybı: $f(-1.5,1.5)=8.375$
 
 ![Kuadratik kayıp fonksiyonunun 3B yüzeyi](docs/figures/kuadratik_3d.png)
 
-*Şekil 1. Kuadratik kayıp fonksiyonunun 3B yüzeyi. Sarı çarpı, bilinen minimumu $(1,1)$ göstermektedir.*
+*Şekil 1.* Kuadratik kayıp fonksiyonunun 3B yüzeyi. Sarı çarpı, bilinen minimumu $(1,1)$ göstermektedir.
 
 ![Kuadratik kayıp yüzeyinde algoritma yörüngeleri](docs/figures/kuadratik_yorunge.png)
 
-*Şekil 2. Kuadratik kayıp yüzeyinin kontur haritası üzerinde üç algoritmanın yörüngeleri. Kırmızı: GD, mavi: Adam, yeşil: Newton-Raphson.*
+*Şekil 2.* Kuadratik kayıp yüzeyinin kontur haritası üzerinde üç algoritmanın yörüngeleri. Kırmızı: GD, mavi: Adam, yeşil: Newton-Raphson.
 
 Şekil 2'de Newton-Raphson'un tek adımda merkeze ulaştığı, GD'nin eğrilik nedeniyle kavisli bir yol izlediği, Adam'ın ise başlangıçta daha büyük bir yay çizdikten sonra minimuma indiği görülmektedir. Kontur elipslerinin yönleri $A$ matrisinin özvektörleriyle uyumludur.
 
 ![Kuadratik kayıp fonksiyonunda yakınsama eğrileri](docs/figures/kuadratik_yakinsama.png)
 
-*Şekil 3. Kuadratik kayıp fonksiyonunda kayıp değerinin iterasyona göre değişimi (yarı-logaritmik ölçek). Newton-Raphson tek adımda $0$ hataya ulaştığı için eğrisi görsel taban olan $10^{-30}$ değerinden çizilmiştir.*
+*Şekil 3.* Kuadratik kayıp fonksiyonunda kayıp değerinin iterasyona göre değişimi (yarı-logaritmik ölçek). Newton-Raphson tek adımda $0$ hataya ulaştığı için eğrisi görsel taban olan $10^{-30}$ değerinden çizilmiştir.
 
 ### 5.3 Rosenbrock kaybı sonuçları
 
@@ -405,17 +405,17 @@ Başlangıç kaybı: $f(-1.5,1.5)=62.5$
 
 ![Rosenbrock kayıp fonksiyonunun 3B yüzeyi](docs/figures/rosenbrock_3d.png)
 
-*Şekil 4. Rosenbrock kayıp fonksiyonunun 3B yüzeyi. Yüzeyin üst kısmı $z=200$ ile sınırlandırılmıştır; aksi halde dik duvarlar vadinin ayrıntısını gizlemektedir.*
+*Şekil 4.* Rosenbrock kayıp fonksiyonunun 3B yüzeyi. Yüzeyin üst kısmı $z=200$ ile sınırlandırılmıştır; aksi halde dik duvarlar vadinin ayrıntısını gizlemektedir.
 
 ![Rosenbrock kayıp yüzeyinde algoritma yörüngeleri](docs/figures/rosenbrock_yorunge.png)
 
-*Şekil 5. Rosenbrock kayıp yüzeyinin kontur haritası üzerinde üç algoritmanın yörüngeleri. Kırmızı: GD, mavi: Adam, yeşil: Newton-Raphson.*
+*Şekil 5.* Rosenbrock kayıp yüzeyinin kontur haritası üzerinde üç algoritmanın yörüngeleri. Kırmızı: GD, mavi: Adam, yeşil: Newton-Raphson.
 
 Şekil 5'te GD'nin vadiye girdikten sonra taban boyunca çok yavaş ilerlediği, Adam'ın vadiye inişte bir miktar salınım yaptıktan sonra minimuma ulaştığı, Newton-Raphson'un ise Hessian bilgisiyle birkaç büyük sıçrama yaparak yakınsadığı görülmektedir.
 
 ![Rosenbrock kayıp fonksiyonunda yakınsama eğrileri](docs/figures/rosenbrock_yakinsama.png)
 
-*Şekil 6. Rosenbrock kayıp fonksiyonunda kayıp değerinin iterasyona göre değişimi (yarı-logaritmik ölçek). GD 5000 iterasyon sonunda $5.555\times10^{-5}$ seviyesinde kalırken Adam ve Newton-Raphson çok daha düşük kayıplara ulaşmaktadır.*
+*Şekil 6.* Rosenbrock kayıp fonksiyonunda kayıp değerinin iterasyona göre değişimi (yarı-logaritmik ölçek). GD 5000 iterasyon sonunda $5.555\times10^{-5}$ seviyesinde kalırken Adam ve Newton-Raphson çok daha düşük kayıplara ulaşmaktadır.
 
 ### 5.4 Süre ve karmaşıklık değerlendirmesi
 
@@ -451,7 +451,7 @@ biçiminde ayrıştırılabilir kuadratik kayıplar kullanılmıştır. GD ($\et
 
 ![Boyut ölçekleme analizi](docs/figures/olcekleme.png)
 
-*Şekil 7. Parametre boyutuna göre ölçülen çalışma süreleri (log-log ölçek). GD ve Adam 1000 iterasyon, Newton-Raphson 1 adım çalıştırılmıştır.*
+*Şekil 7.* Parametre boyutuna göre ölçülen çalışma süreleri (log-log ölçek). GD ve Adam 1000 iterasyon, Newton-Raphson 1 adım çalıştırılmıştır.
 
 Küçük boyutlarda Python çağrı ve döngü giderleri baskın olduğundan GD ve Adam süreleri neredeyse yatay kalır. Buna karşılık Newton-Raphson'un tek adımı, $n$ büyüdükçe $O(n^3)$ ters matris ve $O(n^2)$ Hessian üretimi nedeniyle hızla artar: $n=1600$ için tek Newton adımı yaklaşık $0.295$ sn sürerken GD'nin 1000 iterasyonu yaklaşık $0.048$ sn ve Adam'ın 1000 iterasyonu yaklaşık $0.069$ sn sürmüştür. Bu sonuç, düşük boyutta iterasyon sayısındaki büyük avantajın yüksek boyutta yerini maliyet dezavantajına bıraktığını deneysel olarak göstermektedir. Süreler yerel makineye ve sistem yüküne göre değişir; tablo eğilimleri göstermek amacıyla yorumlanmalıdır. Ham ölçümler `outputs/olcekleme.csv` dosyasına yazılır.
 
